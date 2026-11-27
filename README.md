@@ -41,7 +41,7 @@ The agent is allowed to **recommend** anything, but it can **pay** only what two
 The vault then checks the zkVerify aggregation **on-chain** before releasing a single token. The
 LLM's review (Gemini) is stored and shown, but the vault never reads it.
 
-## It works: two live payouts on Sepolia
+## It works: three live payouts on Sepolia
 
 Bounty #1 went from funded to paid in about five minutes, with no human step:
 
@@ -65,12 +65,21 @@ Bounty #6 was paid the same way on 19 November, for a print stylesheet:
 | Vault checks and pays 80 tUSDC | [tx 0x9bbfe599…](https://sepolia.etherscan.io/tx/0x9bbfe599d633e1b713943aa75cb1c48d1dfedcfafbec120ca1bec096336f9ead) |
 | Public receipt | [mandate-bounty-agent.vercel.app/receipts/6](https://mandate-bounty-agent.vercel.app/receipts/6) |
 
-Four more bounties are funded and open, waiting for merged PRs:
+And bounty #3 on 27 November, for dark mode, four minutes from merge to payment:
+
+| Step | Evidence |
+| --- | --- |
+| Merged [PR #10](https://github.com/nisargpatel7042lva/mba-demo/pull/10) closes [issue #5](https://github.com/nisargpatel7042lva/mba-demo/issues/5) | review: approve, confidence 100% |
+| zkTLS proof of the merge | claim ID `0xd49101e7…b9ffcf` |
+| Mandate proof verified on zkVerify | [extrinsic 0x27407b63…](https://zkverify-testnet.subscan.io/extrinsic/0x27407b63fdc55d2e702b0d6c85020f696278c473952d384e6f01222ae8ddd5e5), aggregation #270053 |
+| Vault checks and pays 150 tUSDC | [tx 0xfa89a102…](https://sepolia.etherscan.io/tx/0xfa89a102c06478d390e9472ec30de204c611416f7f1e14372450f030d6498bd6) |
+| Public receipt | [mandate-bounty-agent.vercel.app/receipts/3](https://mandate-bounty-agent.vercel.app/receipts/3) |
+
+Three more bounties are funded and open, waiting for merged PRs:
 
 | Bounty | Issue | Payout |
 | --- | --- | --- |
 | #2 | [Keyboard navigation between widgets](https://github.com/nisargpatel7042lva/mba-demo/issues/4) | 300 tUSDC |
-| #3 | [Dark mode that follows the system setting](https://github.com/nisargpatel7042lva/mba-demo/issues/5) | 150 tUSDC |
 | #4 | [Widgets jump while their images load](https://github.com/nisargpatel7042lva/mba-demo/issues/6) | 120 tUSDC |
 | #5 | [Lazy-load widgets below the fold](https://github.com/nisargpatel7042lva/mba-demo/issues/7) | 200 tUSDC |
 
