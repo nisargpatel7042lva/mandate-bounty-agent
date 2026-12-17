@@ -12,6 +12,7 @@ const RPC = process.env.NEXT_PUBLIC_RPC_URL ?? "https://ethereum-sepolia-rpc.pub
 const EXPLORER = process.env.NEXT_PUBLIC_EXPLORER_URL ?? "https://sepolia.etherscan.io";
 const AGENT_URL = process.env.NEXT_PUBLIC_AGENT_URL ?? "";
 const DEPLOY_BLOCK = 12133209n;
+const LOG_CHUNK = 10_000n; // largest window rpc.sepolia.ethpandaops.io serves; publicnode prunes old logs
 
 async function agentHealth() {
   if (!AGENT_URL) return { reachable: false };
@@ -28,9 +29,28 @@ async function status() {
   const client = createPublicClient({
     transport: fallback([http(RPC), http("https://rpc.sepolia.ethpandaops.io"), http("https://sepolia.gateway.tenderly.co")]),
   });
+  // public RPCs cap eth_getLogs ranges and publicnode prunes old history, so read logs in chunks
+  // from an archive RPC
+  const logClient = createPublicClient({
+    transport: fallback([http("https://rpc.sepolia.ethpandaops.io"), http(RPC)]),
+  });
+  const payoutLogs = async () => {
+    const latest = await logClient.getBlockNumber();
+    const ranges: [bigint, bigint][] = [];
+    for (let from = DEPLOY_BLOCK; from <= latest; from += LOG_CHUNK) {
+      const to = from + LOG_CHUNK - 1n;
+      ranges.push([from, to < latest ? to : latest]);
+    }
+    const chunks = await Promise.all(
+      ranges.map(([fromBlock, toBlock]) =>
+        logClient.getContractEvents({ address: VAULT, abi: bountyVaultAbi, eventName: "PayoutReleased", fromBlock, toBlock }),
+      ),
+    );
+    return chunks.flat();
+  };
   const [count, logs, agent, agentSigner, vkHash] = await Promise.all([
     client.readContract({ address: VAULT, abi: bountyVaultAbi, functionName: "bountyCount" }),
-    client.getContractEvents({ address: VAULT, abi: bountyVaultAbi, eventName: "PayoutReleased", fromBlock: DEPLOY_BLOCK }),
+    payoutLogs(),
     agentHealth(),
     client.readContract({ address: VAULT, abi: bountyVaultAbi, functionName: "agent" }),
     client.readContract({ address: VAULT, abi: bountyVaultAbi, functionName: "vkHash" }),
